@@ -48,7 +48,7 @@ COMMUNITY_API_STYLES = {
 }
 MAX_COMMUNITY_UPLOAD_BYTES = 20_000_000
 OPENENV_REPO = "kshitijthakkar/pramaan-proof-of-art-openenv"
-EVAL_V21_MODEL_COUNT = 11
+EVAL_V21_MODEL_COUNT = 18
 EVAL_V21_TASK_COUNT = 72
 COMMUNITY_REPO = "kshitijthakkar/pramaan-community-runs"
 COMMUNITY_WRITE_TOKEN_ENV = "HF_COMMUNITY_WRITE_TOKEN"
@@ -850,8 +850,9 @@ def validate_eval_v21_rows(path: Path, *, trajectories: bool) -> dict[str, int]:
                 if (call.get("phase") not in {"proposal", "repair"}
                         or not isinstance(call.get("messages"), list) or len(call["messages"]) != 2
                         or not isinstance(call.get("metadata"), dict)
-                        or not isinstance(call.get("verifier_report"), dict)):
-                    raise ValueError(f"{path}:{index}: trajectory call lacks request, model metadata, or verifier evidence")
+                        or not (isinstance(call.get("verifier_report"), dict)
+                                or (call.get("verifier_report") is None and isinstance(call.get("error"), dict)))):
+                    raise ValueError(f"{path}:{index}: trajectory call lacks request, model metadata, verifier evidence, or provider error")
         elif not isinstance(row.get("attempts"), list) or "calls" in row:
             raise ValueError(f"{path}:{index}: expected compact attempts without trajectory calls")
     expected_rows = EVAL_V21_MODEL_COUNT * EVAL_V21_TASK_COUNT
@@ -943,7 +944,7 @@ def dataset_card(repository_kind: str, *, include_community: bool = False,
             "provider-reported billed cost was unavailable.\n\n"
             + (
                 "## Frozen cross-model report\n\n"
-                "Eleven model arms were evaluated on the same 72 task records and verifier. The freeze sets a 4,096-token output cap, "
+                "Eighteen model arms were evaluated on the same 72 task records and verifier. The freeze sets a 4,096-token output cap, "
                 "up to three proposals per task, and zero provider retries; provider-specific sampling settings are listed per row.\n\n"
                 + "\n".join(model_lines) + "\n\n"
                 "Claude Haiku, Sonnet and Opus and DeepSeek results were collected in two sittings: the shared common47 subset, then its exact delta25 complement. "

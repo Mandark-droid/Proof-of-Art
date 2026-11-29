@@ -124,30 +124,36 @@ The host, not the model, controls palette and constraint profile. Model output i
 
 ## Model benchmark
 
-The completed `eval-v2.1` comparison covers the same 72 task IDs for all eleven models. Each run used the same deterministic verifier, a 4,096-token output ceiling, up to three proposals per task, zero provider retries, and the same input-size guard. Provider-specific request settings are recorded with the results; Anthropic, OpenAI-compatible, and Hugging Face endpoints do not expose identical sampling controls. The public evaluation export contains 792 model-task records, plus the leaderboard and certified reference data.
+The published `eval-v2.1` comparison covers 18 model arms on the same 72 frozen task IDs (1,296 model-task records). Every arm uses the deterministic verifier, a 4,096-token output ceiling, and up to three proposals per task. Provider errors count as failed tasks in pass rates. Gemma 4 26B A4B IT had one targeted resume pass after HTTP 503 errors; the remaining provider errors are shown below.
 
-| Model | Tasks | Pass@1 | Pass@3 | Mean tokens / task | Mean request latency | Rate-card spend | Spend cap |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Beam | 72/72 | 23.6% | 65.3% | 7.9k | 7.8 s | $0.44 | — |
-| Claude Fable 5.1 | 72/72 | 41.7% | 87.5% | 8.8k | 58.7 s | $20.63 | $22 |
-| Claude Fable 5.2 | 72/72 | 59.7% | 91.7% | 6.7k | 31.9 s | $11.46 | $22 |
-| Claude Haiku 5.5 | 72/72 | 22.2% | 54.2% | 12.9k | 36.9 s | $0.34 | $10 |
-| Claude Opus 5.5 | 72/72 | 8.3% | 90.3% | 9.3k | 36.6 s | $8.97 | $10 |
-| Claude Sonnet 5.5 | 72/72 | 8.3% | 69.4% | 9.8k | 26.8 s | $4.49 | $10 |
-| DeepSeek V4 Flash | 72/72 | 4.2% | 9.7% | 11.5k | 21.8 s | $0.45 | $10 |
-| GPT-6 Astra | 72/72 | 81.9% | 93.1% | 3.3k | 20.7 s | $7.06 | $10 |
-| GPT-6 Luna | 72/72 | 2.8% | 12.5% | 10.7k | 21.9 s | $0.16 | $10 |
-| GPT-6.1 Sol | 72/72 | 79.2% | 91.7% | 3.5k | 20.2 s | $1.51 | $10 |
-| GPT-6.1 Terra | 72/72 | 52.8% | 79.2% | 5.4k | 25.5 s | $0.96 | $10 |
+| Model | Tasks | Pass@1 | Pass@3 | Provider errors | Rate-card estimate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Beam | 72/72 | 23.6% | 65.3% | 0 | $0.44 |
+| Claude Fable 5.1 | 72/72 | 41.7% | 87.5% | 0 | $20.63 / $22 cap |
+| Claude Fable 5.2 | 72/72 | 59.7% | 91.7% | 0 | $11.46 / $22 cap |
+| Claude Haiku 5.5 | 72/72 | 22.2% | 54.2% | 0 | $0.32 / $10 cap |
+| Claude Opus 5.5 | 72/72 | 8.3% | 90.3% | 0 | $7.42 / $10 cap |
+| Claude Sonnet 5.5 | 72/72 | 8.3% | 69.4% | 0 | $3.69 / $10 cap |
+| HY4 Flash | 72/72 | 9.7% | 23.6% | 0 | $0.56 / $10 cap |
+| Kimi K3.1 Pro | 72/72 | 26.4% | 69.4% | 11 | $2.56 / $10 cap |
+| MiniMax M3.1 Flash | 72/72 | 2.8% | 12.5% | 20 | $0.27 / $10 cap |
+| DeepSeek V4 Flash | 72/72 | 4.2% | 9.7% | 0 | $0.43 / $10 cap |
+| Gemini 3.1 Flash Lite | 72/72 | 18.1% | 29.2% | 1 | Free ($0) |
+| Gemini 3.5 Flash Lite | 72/72 | 6.9% | 20.8% | 1 | Free ($0) |
+| Gemma 4 26B A4B IT | 72/72 | 1.4% | 5.6% | 55 | Free ($0) |
+| GPT-6 Astra | 72/72 | 81.9% | 93.1% | 0 | $7.05 / $10 cap |
+| GPT-6 Luna | 72/72 | 2.8% | 12.5% | 0 | $0.15 / $10 cap |
+| GPT-6.1 Sol | 72/72 | 79.2% | 91.7% | 0 | $1.51 / $10 cap |
+| GPT-6.1 Terra | 72/72 | 52.8% | 79.2% | 0 | $0.96 / $10 cap |
+| Inkling 2 Mini | 72/72 | 2.8% | 16.7% | 0 | $0.25 / $2 cap |
 
 Beam's saved first-attempt outcomes were 17 passes, 42 readable designs that broke a rule, and 13 unreadable proposals; 47 of 72 tasks passed within three proposals.
 
-The checker measures drawn shapes, not visibility: 51 of 536 accepted designs show little or no visible ink.
+The checker measures declared geometry, not visibility: 74 of 664 accepted PASS@3 designs show less than 2% visible ink (62 are solid colour; 12 contain some ink).
 
-Pass rates use all 72 frozen task IDs. Token and latency columns are per-task means from the recorded runs. Spend is an estimated rate-card ledger amount; provider invoices were unavailable. The table shows settled estimates. Fable 5.1's conservative exposure including pending reservations was $21.12 under its $22 cap; Fable 5.2, added on 10 November 2026 under the same frozen protocol, had a conservative exposure of $11.86 under its $22 cap. Each other paid arm used a $10 cap. These results are one observed run, not a confidence claim about future performance.
+Spend is an estimated rate-card amount; provider invoices were unavailable. The Google free-tier runs used a $0 rate card. Gemma 4 26B A4B IT returned 17 model responses and 55 HTTP 503 errors; its pass rates use all 72 tasks. Gemma 4 31B IT was excluded after repeated provider errors. Results are one observed run, not a confidence claim about future performance.
 
-**Beam baseline:** 23.6% passed on the first proposal; repair accepted 30 of 55 initial failures (54.5%); 65.3% passed within three proposals. [See how 11 models compare in the Space](https://huggingface.co/spaces/kshitijthakkar/pramaan-proof-of-art#/leaderboard).
-
+**Beam baseline:** 23.6% passed on the first proposal; repair accepted 30 of 55 initial failures (54.5%); 65.3% passed within three proposals. [See the 18-model leaderboard in the Space](https://huggingface.co/spaces/kshitijthakkar/pramaan-proof-of-art#/leaderboard).
 **Unsatisfiable task:** `py_kolam-as-practised-in-puducherry-easy-35` requests one loop on a 2×2 D2 Kolam grid. Exhaustive enumeration shows that this frozen profile permits either zero or two loops, never one. The prompt stays in the shared benchmark denominator for every model; it has no reference pattern and the paid results were not rerun. The reference dataset contains 71 verified designs for the other tasks.
 
 Third-party model outputs are evaluation data only (`training_eligible=false`). They are not used to train the evaluated models. See the [benchmark protocol](docs/benchmark-protocol.md), [trajectory schema and reuse policy](benchmarks/TRAJECTORY_DATASET.md), and the [Hugging Face Evaluation Results documentation](https://huggingface.co/docs/hub/eval-results).

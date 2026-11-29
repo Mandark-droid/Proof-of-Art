@@ -3,3 +3,5 @@ assets/space-card.png filter=lfs diff=lfs merge=lfs -text
 assets/pramaan-demo-v7.gif filter=lfs diff=lfs merge=lfs -text
 media/pramaan-demo-v7.mp4 filter=lfs diff=lfs merge=lfs -text
 media/pramaan-demo-v7-poster.png filter=lfs diff=lfs merge=lfs -text
+benchmarks/data/eval-v2.1-compact.jsonl filter=lfs diff=lfs merge=lfs -text
+benchmarks/data/eval-v2.1-trajectories.jsonl filter=lfs diff=lfs merge=lfs -text
