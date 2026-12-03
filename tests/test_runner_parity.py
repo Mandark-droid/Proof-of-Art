@@ -222,7 +222,7 @@ def test_eval_v21_stages_small_leaderboard_and_plain_json_summary(tmp_path):
     root = Path(__file__).parents[1]
     summary = root / "benchmarks/data/eval-v2.1-summary.json"
     rows = _leaderboard_rows(summary)
-    assert len(rows) == 11
+    assert len(rows) == 23
     fable = next(row for row in rows if row["model"] == "claude-fable-5-1")
     assert fable["evaluated"] == 72
     assert fable["cap_usd"] == 22.0
@@ -253,7 +253,7 @@ def test_eval_v21_stages_small_leaderboard_and_plain_json_summary(tmp_path):
     card = (stage / "README.md").read_text(encoding="utf-8")
     staged_rows = [json.loads(line) for line in
                    (stage / "leaderboard/test.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert len(staged_rows) == 11
+    assert len(staged_rows) == 23
     assert (stage / "summary/eval-v2.1-summary.json").is_file()
     assert not (stage / "summary/test.jsonl").exists()
     assert "config_name: leaderboard" in card

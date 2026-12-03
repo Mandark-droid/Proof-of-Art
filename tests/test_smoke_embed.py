@@ -68,7 +68,7 @@ def test_visitor_panel_smoke_accepts_complete_public_panels():
 
 
 def test_visitor_panel_smoke_rejects_partial_models():
-    with pytest.raises(AssertionError, match="eleven unique official model rows"):
+    with pytest.raises(AssertionError, match="23 unique official model rows"):
         validate_visitor_panels(
             proof_step_count=7,
             repaired_tile_loaded=True,

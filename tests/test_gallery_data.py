@@ -139,11 +139,13 @@ def test_arm_summary_counts_normalization_actions_and_publishes_denominator():
     }
 
 
-def test_gallery_summary_guard_checks_all_eleven_models_and_rejects_count_drift():
+def test_gallery_summary_guard_checks_all_23_models_and_rejects_count_drift():
     keys = [
         "beam-hf", "claude-fable-5-1", "claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-5",
-        "claude-sonnet-5-5", "deepseek-v4.1-flash", "gpt-6-astra", "gpt-6-luna",
-        "gpt-6.1-sol", "gpt-6.1-terra",
+        "claude-sonnet-5-5", "comet-hy4-flash", "comet-kimi-k3-1-pro", "comet-minimax-m3-1-flash",
+        "deepseek-v4.1-flash", "gemini-3-1-flash-lite", "gemini-3-5-flash-lite", "gemma-4-26b-a4b-it",
+        "gpt-6-astra", "gpt-6-luna", "gpt-6.1-sol", "gpt-6.1-terra", "hf-inkling-2-mini",
+        "mistral-large-4", "mistral-medium-latest", "mistral-small-2603", "zai-glm-5-3", "zai-glm-5-3-flash",
     ]
     arms = [{"key": key, "n_tasks": 72, "pass_at_1": 0.5, "pass_at_3": 0.75}
             for key in keys]

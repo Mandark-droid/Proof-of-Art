@@ -2426,14 +2426,14 @@ def test_leaderboard_exposes_anchored_sections_and_filterable_sortable_results(m
         assert removed not in models_panel
 
 
-def test_models_panel_uses_final_eleven_model_summary_without_partial_rank_text():
+def test_models_panel_uses_final_23_model_summary_without_partial_rank_text():
     rendered_report = app.render_model_report(app._benchmark_summary())
     row_keys = __import__("re").findall(
         r'data-testid="model-report-row-([^\"]+)"', rendered_report,
     )
 
-    assert len(row_keys) == 11
-    assert len(set(row_keys)) == 11
+    assert len(row_keys) == 23
+    assert len(set(row_keys)) == 23
     assert "Not ranked" not in rendered_report
     assert "Claude Fable 5.1" in rendered_report
     assert "72 of 72 evaluated" in rendered_report
