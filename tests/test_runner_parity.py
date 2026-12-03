@@ -278,7 +278,7 @@ def test_eval_v21_publish_gate_rejects_beam_only_or_compact_as_trajectories(tmp_
                                            "metadata": {}, "verifier_report": {}}]})
     compact.write_text("".join(json.dumps(row) + "\n" for row in compact_rows), encoding="utf-8")
     trajectories.write_text("".join(json.dumps(row) + "\n" for row in trajectory_rows), encoding="utf-8")
-    with pytest.raises(ValueError, match="1296 rows across 18 models"):
+    with pytest.raises(ValueError, match="1656 rows across 23 models"):
         validate_eval_v21_pair(compact, trajectories)
 
 

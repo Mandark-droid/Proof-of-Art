@@ -124,9 +124,9 @@ The host, not the model, controls palette and constraint profile. Model output i
 
 ## Model benchmark
 
-The published `eval-v2.1` comparison covers 18 model arms on the same 72 frozen task IDs (1,296 model-task records). Every arm uses the deterministic verifier, a 4,096-token output ceiling, and up to three proposals per task. Provider errors count as failed tasks in pass rates. Gemma 4 26B A4B IT had one targeted resume pass after HTTP 503 errors; the remaining provider errors are shown below.
+The published `eval-v2.1` comparison covers 23 model arms on the same 72 frozen task IDs (1,656 model-task records). Every arm uses the deterministic verifier, a 4,096-token output ceiling, and up to three proposals per task. Provider errors count as failed tasks in pass rates. Gemma 4 26B A4B IT had one targeted resume pass after HTTP 503 errors; remaining provider errors are shown below.
 
-| Model | Tasks | Pass@1 | Pass@3 | Provider errors | Rate-card estimate |
+| Model | Tasks | Pass@1 | Pass@3 | Provider errors | Rate-card estimate / cap* |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Beam | 72/72 | 23.6% | 65.3% | 0 | $0.44 |
 | Claude Fable 5.1 | 72/72 | 41.7% | 87.5% | 0 | $20.63 / $22 cap |
@@ -146,14 +146,19 @@ The published `eval-v2.1` comparison covers 18 model arms on the same 72 frozen 
 | GPT-6.1 Sol | 72/72 | 79.2% | 91.7% | 0 | $1.51 / $10 cap |
 | GPT-6.1 Terra | 72/72 | 52.8% | 79.2% | 0 | $0.96 / $10 cap |
 | Inkling 2 Mini | 72/72 | 2.8% | 16.7% | 0 | $0.25 / $2 cap |
+| Mistral Large 4 | 72/72 | 8.3% | 23.6% | 12 | $3.22 / $10 cap |
+| Mistral Medium Latest | 72/72 | 0.0% | 6.9% | 1 | $2.69 / $10 cap |
+| Mistral Small 2603 | 72/72 | 0.0% | 1.4% | 0 | $0.19 / $10 cap |
+| Z.ai GLM 5.3 | 72/72 | 0.0% | 0.0% | 2 | $4.45 / $10 cap |
+| Z.ai GLM 5.3 Flash | 72/72 | 0.0% | 0.0% | 0 | $0.50 / $10 cap |
 
 Beam's saved first-attempt outcomes were 17 passes, 42 readable designs that broke a rule, and 13 unreadable proposals; 47 of 72 tasks passed within three proposals.
 
-The checker measures declared geometry, not visibility: 74 of 664 accepted PASS@3 designs show less than 2% visible ink (62 are solid colour; 12 contain some ink).
+The checker measures declared geometry, not visibility: 78 of 687 accepted PASS@3 designs show less than 2% visible ink across all 23 models (66 are solid colour; 12 contain some ink).
 
-Spend is an estimated rate-card amount; provider invoices were unavailable. The Google free-tier runs used a $0 rate card. Gemma 4 26B A4B IT returned 17 model responses and 55 HTTP 503 errors; its pass rates use all 72 tasks. Gemma 4 31B IT was excluded after repeated provider errors. Results are one observed run, not a confidence claim about future performance.
+*Mistral amounts include recorded prior probes, earlier attempts, settled rate-card estimates, and outstanding reservations; each model's full history is counted against its own $10 cap. Every Mistral model remained below its cap. Provider invoices were unavailable. The Google free-tier runs used a $0 rate card. Gemma 4 26B A4B IT returned 17 model responses and 55 HTTP 503 errors; its pass rates use all 72 tasks. Gemma 4 31B IT was excluded after repeated provider errors. Results are one observed run, not a confidence claim about future performance.
 
-**Beam baseline:** 23.6% passed on the first proposal; repair accepted 30 of 55 initial failures (54.5%); 65.3% passed within three proposals. [See the 18-model leaderboard in the Space](https://huggingface.co/spaces/kshitijthakkar/pramaan-proof-of-art#/leaderboard).
+**Beam baseline:** 23.6% passed on the first proposal; repair accepted 30 of 55 initial failures (54.5%); 65.3% passed within three proposals. [See the 23-model leaderboard in the Space](https://huggingface.co/spaces/kshitijthakkar/pramaan-proof-of-art#/leaderboard).
 **Unsatisfiable task:** `py_kolam-as-practised-in-puducherry-easy-35` requests one loop on a 2×2 D2 Kolam grid. Exhaustive enumeration shows that this frozen profile permits either zero or two loops, never one. The prompt stays in the shared benchmark denominator for every model; it has no reference pattern and the paid results were not rerun. The reference dataset contains 71 verified designs for the other tasks.
 
 Third-party model outputs are evaluation data only (`training_eligible=false`). They are not used to train the evaluated models. See the [benchmark protocol](docs/benchmark-protocol.md), [trajectory schema and reuse policy](benchmarks/TRAJECTORY_DATASET.md), and the [Hugging Face Evaluation Results documentation](https://huggingface.co/docs/hub/eval-results).
@@ -232,7 +237,7 @@ def pramaan_reward(completions, task_id, **kwargs):
 
 ## Datasets
 
-The [eval-v2.1 dataset](https://huggingface.co/datasets/kshitijthakkar/pramaan-proof-of-art-eval-v2.1) contains the 72-task held-out suite across 36 states and Union Territories, with replay-verified results and accepted previews for eleven models. Third-party benchmark records are evaluation-only and carry `training_eligible=false`.
+The [eval-v2.1 dataset](https://huggingface.co/datasets/kshitijthakkar/pramaan-proof-of-art-eval-v2.1) contains the 72-task held-out suite across 36 states and Union Territories, with replay-verified results and accepted previews for 23 models. Third-party benchmark records are evaluation-only and carry `training_eligible=false`.
 
 The published [train-v1 dataset](https://huggingface.co/datasets/kshitijthakkar/pramaan-proof-of-art-train-v1) has four exports: 339 SFT rows, 195 repair rows, 50 preference rows, and 144 trajectories. It is a historical prompt-suite snapshot and is separate from `eval-v2.1`. The corrected `train-v1.2` suite contains 144 sanitized briefs, including the Garo D2 opposite-edge mirror wording, but has not been evaluated or exported as training records.
 

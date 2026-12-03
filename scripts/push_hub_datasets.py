@@ -48,7 +48,7 @@ COMMUNITY_API_STYLES = {
 }
 MAX_COMMUNITY_UPLOAD_BYTES = 20_000_000
 OPENENV_REPO = "kshitijthakkar/pramaan-proof-of-art-openenv"
-EVAL_V21_MODEL_COUNT = 18
+EVAL_V21_MODEL_COUNT = 23
 EVAL_V21_TASK_COUNT = 72
 COMMUNITY_REPO = "kshitijthakkar/pramaan-community-runs"
 COMMUNITY_WRITE_TOKEN_ENV = "HF_COMMUNITY_WRITE_TOKEN"
@@ -824,7 +824,7 @@ def enforce_data_role(path: Path, repository_kind: str) -> None:
 
 
 def validate_eval_v21_rows(path: Path, *, trajectories: bool) -> dict[str, int]:
-    """Require the complete eleven-model release and the correct row shape."""
+    """Require the complete eval-v2.1 release and the correct row shape."""
     rows = read_jsonl(path)
     counts: dict[str, int] = {}
     seen: set[tuple[str, str]] = set()
@@ -944,7 +944,7 @@ def dataset_card(repository_kind: str, *, include_community: bool = False,
             "provider-reported billed cost was unavailable.\n\n"
             + (
                 "## Frozen cross-model report\n\n"
-                "Eighteen model arms were evaluated on the same 72 task records and verifier. The freeze sets a 4,096-token output cap, "
+                f"{EVAL_V21_MODEL_COUNT} model arms were evaluated on the same 72 task records and verifier. The freeze sets a 4,096-token output cap, "
                 "up to three proposals per task, and zero provider retries; provider-specific sampling settings are listed per row.\n\n"
                 + "\n".join(model_lines) + "\n\n"
                 "Claude Haiku, Sonnet and Opus and DeepSeek results were collected in two sittings: the shared common47 subset, then its exact delta25 complement. "
@@ -961,6 +961,17 @@ def dataset_card(repository_kind: str, *, include_community: bool = False,
                     "provider-billed cost was unavailable.\n\n"
                     if fable52_ledger else ""
                 )
+                + (
+                    "Mistral and Z.ai each had a separate USD 10 per-model cap. Cap usage includes historical probes, "
+                    "settled rate-card estimates, and outstanding reservations; remaining headroom subtracts both committed "
+                    "usage and pending reservations. Provider invoices were unavailable.\n\n"
+                    + "\n".join(
+                        f"- `{key}`: USD {record['conservative_committed_usd'] + record['pending_reservation_usd']:.6f} "
+                        f"committed or reserved; USD {record['cap_remaining_usd']:.6f} remains."
+                        for key, record in merged.get("mistral_cost_ledger", {}).get("models", {}).items()
+                    ) + "\n\n"
+                    if merged.get("mistral_cost_ledger") else ""
+                )
                 + "Each other paid model arm had an independent USD 10 cap. The full aggregate summary is available as "
                 "[`summary/eval-v2.1-summary.json`](https://huggingface.co/datasets/kshitijthakkar/pramaan-proof-of-art-eval-v2.1/blob/main/summary/eval-v2.1-summary.json).\n\n"
                 + "Third-party model outputs are evaluation-only, carry `data_role=benchmark_evaluation` and "
@@ -968,23 +979,11 @@ def dataset_card(repository_kind: str, *, include_community: bool = False,
                 if fable_ledger and fable52_ledger and len(merged["by_model"]) == EVAL_V21_MODEL_COUNT else ""
             )
         )
-        visibility_rows = (
-            ("Beam", 3, 8, 47, 8), ("Claude Fable 5.1", 2, 3, 63, 3), ("Claude Fable 5.2", 6, 7, 66, 4),
-            ("Claude Haiku 5.5", 1, 2, 39, 2), ("Claude Opus 5.5", 1, 4, 65, 3),
-            ("Claude Sonnet 5.5", 0, 1, 50, 1), ("DeepSeek V4.1 Flash", 1, 1, 7, 0),
-            ("GPT-6 Astra", 8, 8, 67, 7), ("GPT-6 Luna", 2, 4, 9, 3),
-            ("GPT-6.1 Sol", 7, 7, 66, 6), ("GPT-6.1 Terra", 5, 6, 57, 4),
-        )
         visibility_note = (
             "## Visibility limitation\n\n"
             "The verifier checks declared geometric rules; it does not require visible ink. A read-only replay audit of saved results found "
-            "51 of 536 verifier-accepted PASS@3 designs have fewer than 2% of the 64-by-64 pixels differing from `background_index`: 41 are one solid colour and 10 have some ink but remain below the threshold. "
-            "The figures below disclose a rendering limitation; they do not revise the frozen validity scores or ranking.\n\n"
-            "| Model | PASS@1 below 2% (accepted) | PASS@3 below 2% (accepted) | Solid at PASS@3 |\n"
-            "|---|---:|---:|---:|\n"
-            + "\n".join(f"| {label} | {first_low} | {within_low}/{within_total} | {solid} |"
-                         for label, first_low, within_low, within_total, solid in visibility_rows)
-            + "\n\n"
+            "78 of 687 verifier-accepted PASS@3 designs across the 23-model release have fewer than 2% of the 64-by-64 pixels differing from `background_index`: "
+            "66 are one solid colour and 12 have some ink but remain below the threshold. This rendering limitation does not revise the frozen validity scores or ranking.\n\n"
         )
     elif repository_kind == "eval" and suite_name == "eval-v2":
         evaluation_version_note = "**Historical and superseded by eval-v2.1.** [Open the current dataset](https://huggingface.co/datasets/kshitijthakkar/pramaan-proof-of-art-eval-v2.1).\n\n"
